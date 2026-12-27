@@ -12,7 +12,7 @@ nothing added, nothing removed, no invented trailing newline.
 ## Run it
 
 ```bash
-node main.js input.txt
+node main.ts input.txt
 ```
 
 The one command-line argument is the path to a UTF-8 text file

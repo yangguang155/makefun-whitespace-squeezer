@@ -1,4 +1,3 @@
-'use strict';
 // Whitespace Squeezer (make.fun entry): fastest Node normalizer.
 //
 // Reads the UTF-8 text file named by argv[2] (line endings already \n)
@@ -19,9 +18,12 @@
 // machine wins when whitespace/newlines are dense. The program samples
 // the special-byte density of the first 64 KiB and dispatches.
 
-const fs = require('fs');
+import { readFileSync, writeSync } from 'node:fs';
 
-const b = fs.readFileSync(process.argv[2]);
+// ESM entrypoint: main.ts simply re-imports this module, so running
+// either `node main.ts <file>` or `node main.mjs <file>` executes the
+// exact same code path with the same argv layout.
+const b = readFileSync(process.argv[2]);
 const n = b.length;
 let w = 0;
 
@@ -83,5 +85,7 @@ if (n < 8192) {
   else byteLoop();                 // whitespace/newline dense
 }
 
+// Write the compacted prefix b[0..w) to stdout, looping over short
+// writes so a partial writeSync can never silently truncate output.
 let off = 0;
-while (off < w) off += fs.writeSync(1, b, off, w - off);
+while (off < w) off += writeSync(1, b, off, w - off);
